@@ -1,0 +1,59 @@
+// Prisma schema — https://pris.ly/d/prisma-schema
+// The connection URL lives in prisma.config.ts (Prisma 7+).
+
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Endpoint {
+  id        String   @id @default(uuid())
+  targetUrl String
+  secretKey String
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  events    Event[]
+}
+
+model Event {
+  id             String      @id @default(uuid())
+  endpointId     String
+  idempotencyKey String      @unique
+  eventType      String
+  payload        Json
+  status         EventStatus @default(PENDING)
+  attemptCount   Int         @default(0)
+  nextRetryAt    DateTime    @default(now())
+  createdAt      DateTime    @default(now())
+
+  endpoint       Endpoint          @relation(fields: [endpointId], references: [id], onDelete: Cascade)
+  attempts       DeliveryAttempt[]
+
+  @@index([status, nextRetryAt])
+}
+
+model DeliveryAttempt {
+  id            String   @id @default(uuid())
+  eventId       String
+  attemptNumber Int
+  httpStatus    Int?
+  responseBody  String?
+  durationMs    Int
+  attemptedAt   DateTime @default(now())
+
+  event         Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+}
+
+enum EventStatus {
+  PENDING
+  RETRYING
+  DELIVERED
+  DEAD_LETTER
+}
