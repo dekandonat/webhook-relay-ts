@@ -4,6 +4,7 @@
   "description": "Webhook relay backend (TypeScript + Prisma + Postgres)",
   "main": "dist/server.js",
   "scripts": {
+    "predev": "prisma generate",
     "dev": "tsx watch src/server.ts",
     "build": "prisma generate && tsc",
     "start": "node dist/server.js",
