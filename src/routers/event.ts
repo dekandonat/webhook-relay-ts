@@ -3,7 +3,6 @@ import { type Router, type Request, type Response } from "express";
 import { prisma } from "../db.js";
 import { Prisma } from "../generated/prisma/client.js";
 import { z } from "zod";
-import crypto from "crypto";
 
 const eventRouter: Router = express.Router();
 
